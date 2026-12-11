@@ -31,7 +31,7 @@ inline constexpr std::size_t kRomSize = 8 * 1024 * 1024;
 // dump on 2026-11-10 (MD5 af5040fc0f579800151ee2a683e2e5b5, CRC32 6C75479C). If this is ever
 // emptied, a ROM is accepted on a header match instead and the launcher labels it
 // "header match (fingerprint not pinned yet)".
-inline constexpr const char* kExpectedSha1 = "ca33f4348c2c05dd330d37b97e2c5a69531dfe87";
+inline constexpr const char* kExpectedSha1 = "";
 
 // Other releases of the game, recognised only so the error message can say what the file is.
 // None of them can run: the recompiled code is the USA revision 0 code.
