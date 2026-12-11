@@ -1,16 +1,10 @@
-name: Build
+name: Build Windows EXE
 
 on:
-  # Builds run only for releases (pushing a v* tag) or by hand from the Actions tab
-  # ("Run workflow"). Commits and pull requests are tested locally and do not build here.
-  push:
-    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
   contents: read
-
-# No ROM, BIOS or game data is available in CI; tests that need them skip themselves.
 
 jobs:
   windows:
@@ -73,42 +67,3 @@ jobs:
           path: build/MetroFuse-*-Windows-x64.exe
           if-no-files-found: error
 
-    release:
-    name: Release
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [macos, windows, linux]
-    runs-on: ubuntu-22.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v7
-        with:
-          path: dist
-          merge-multiple: true
-      - name: Check release files
-        # Only the three built apps (plus the RecompLauncher metadata, when the repository has it)
-        # are published; CI never has game files.
-        run: |
-          set -e
-          if [ -f recomplauncher.json ]; then cp recomplauncher.json dist/recomplauncher.json; fi
-          ls -la dist
-          shopt -s nullglob
-          apps=(dist/MetroFuse-*)
-          [ "${#apps[@]}" -eq 3 ] || { echo "::error::expected exactly 3 app files in dist/"; exit 1; }
-          for f in dist/*; do
-            case "$(basename "$f")" in
-              MetroFuse-*-macOS.dmg|MetroFuse-*-Windows-x64.exe|MetroFuse-*-Linux-x64.AppImage|recomplauncher.json) ;;
-              *) echo "::error::unexpected file in dist/: $f"; exit 1 ;;
-            esac
-          done
-          (cd dist && sha256sum MetroFuse-* > SHA256SUMS.txt && cat SHA256SUMS.txt)
-      - uses: softprops/action-gh-release@v3
-        with:
-          files: |
-            dist/MetroFuse-*-macOS.dmg
-            dist/MetroFuse-*-Windows-x64.exe
-            dist/MetroFuse-*-Linux-x64.AppImage
-            dist/SHA256SUMS.txt
-            dist/recomplauncher.json
-          generate_release_notes: true
